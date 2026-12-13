@@ -1,0 +1,59 @@
+=== 1. Summary statistics (normal case) ===
+study hours = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0]
+quiz marks  = [42.0, 48.0, 55.0, 62.0, 68.0, 74.0, 81.0, 88.0]
+--- study hours ---
+mean       = 2.8125
+median     = 2.7500
+var_pop    = 1.5586
+var_sample = 1.7812
+std_pop    = 1.2484
+std_sample = 1.3346
+--- quiz marks ---
+mean       = 64.7500
+median     = 65.0000
+var_pop    = 225.1875
+var_sample = 257.3571
+std_pop    = 15.0062
+std_sample = 16.0424
+
+=== 2. Dot product, covariance, correlation ===
+dot(hours, marks)         = 1606.0000
+sample covariance         = 21.3036
+correlation               = 0.9950
+np.corrcoef cross-check   = 0.9950
+
+=== 3. Outlier test (last hours value 5.0 -> 25.0) ===
+--- study hours with outlier ---
+mean       = 5.3125
+median     = 2.7500
+var_pop    = 56.2461
+var_sample = 64.2812
+std_pop    = 7.4997
+std_sample = 8.0176
+correlation with outlier  = 0.6821
+
+=== 4. Constant vector (boundary case) ===
+std of constant vector    = 0.0
+correlation(const, marks) = nan  (nan = undefined, handled)
+
+=== 5. Gradient descent (start w=0, b=0, 30 steps) ===
+lr=0.01  first loss=1.0000  last loss=0.304564  final w=0.4631, b=-0.0000  -> decreasing every step
+lr=0.1   first loss=1.0000  last loss=0.00998206  final w=0.9940, b=0.0000  -> decreasing every step
+lr=1.1   first loss=1.0000  last loss=55785.1  final w=284.4215, b=-0.0000  -> NOT decreasing
+
+Loss at the first 5 iterations:
+lr=0.01  1.0000, 0.9608, 0.9231, 0.8870, 0.8523
+lr=0.1   1.0000, 0.6436, 0.4155, 0.2695, 0.1761
+lr=1.1   1.0000, 1.4356, 2.0629, 2.9662, 4.2669
+
+=== 6. Tests ===
+T1: PASS  mean of study hours  | expected: 22.5/8 = 2.8125 | actual: 2.812500
+T2: PASS  sample variance of study hours  | expected: sum sq. dev / 7 = 1.781250 | actual: 1.781250
+T3: PASS  first GD step, lr=0.1  | expected: w1 = 0.1*2*corr = 0.198999 | actual: 0.198999
+T4: PASS  outlier: median barely moves  | expected: median unchanged (2.75) | actual: 2.7500
+T5: PASS  outlier: mean and variance jump  | expected: mean at least 1.5x larger, sample var at least 10x larger | actual: mean 2.81->5.31, var 1.78->64.28
+T6: PASS  constant vector correlation  | expected: nan (std = 0), no crash | actual: nan
+T7: PASS  GD lr=0.01 decreases loss  | expected: loss falls at every step | actual: 1.0000 -> 0.3046
+T8: PASS  GD lr=0.1 ends lower than lr=0.01  | expected: final loss(0.1) < final loss(0.01) | actual: 0.00998 vs 0.305
+T9: PASS  GD lr=1.1 is too large  | expected: loss grows (diverges) | actual: 1.0000 -> 5.58e+04
+T10: PASS  own correlation matches numpy  | expected: equal within 1e-9 | actual: 0.994997214 vs 0.994997214
